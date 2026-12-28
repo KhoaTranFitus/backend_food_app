@@ -1,0 +1,59 @@
+# Local only. The API exports from its single Gunicorn worker. No host metrics port.
+x-safe: &safe
+  read_only: true
+  tmpfs: ["/tmp:rw,noexec,nosuid,size=16m,mode=1777"]
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  logging:
+    driver: json-file
+    options: {max-size: "5m", max-file: "2"}
+services:
+  api:
+    environment:
+      FOODAPP_LOCAL_METRICS: "1"
+    networks: [monitoring]
+  prometheus:
+    <<: *safe
+    image: prom/prometheus:v3.5.0@sha256:63805ebb8d2b3920190daf1cb14a60871b16fd38bed42b857a3182bc621f4996
+    ports: ["127.0.0.1:19096:9090"]
+    networks: [monitoring]
+    volumes:
+      - ./ops/local-monitoring:/etc/prometheus:ro
+      - metrics:/prometheus
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=24h
+      - --storage.tsdb.retention.size=256MB
+      - --web.listen-address=0.0.0.0:9090
+  grafana:
+    <<: *safe
+    image: grafana/grafana:12.3.1@sha256:2175aaa91c96733d86d31cf270d5310b278654b03f5718c59de12a865380a31f
+    networks: [monitoring]
+    ports: ["127.0.0.1:13006:3000"]
+    depends_on: [prometheus]
+    tmpfs:
+      - /tmp:size=16m,mode=1777
+      - /var/lib/grafana:size=96m,uid=472,gid=0,mode=0750
+      - /var/log/grafana:size=8m,uid=472,gid=0,mode=0750
+    secrets: [dashboard_password]
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD__FILE: /run/secrets/dashboard_password
+      GF_AUTH_ANONYMOUS_ENABLED: "false"
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      GF_ANALYTICS_CHECK_FOR_PLUGIN_UPDATES: "false"
+      GF_PLUGINS_PREINSTALL_DISABLED: "true"
+      GF_NEWS_NEWS_FEED_ENABLED: "false"
+      GF_LOG_MODE: console
+    volumes:
+      - ./ops/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./ops/local-monitoring/dashboards:/dashboards:ro
+secrets:
+  dashboard_password:
+    file: ${FOODAPP_GRAFANA_FILE:?Set path to a private password file}
+networks:
+  monitoring: {}
+volumes:
+  metrics: {}

@@ -1,0 +1,12 @@
+groups:
+  - name: foodapp
+    interval: 5s
+    rules:
+      - alert: FoodAppRouteDegraded
+        expr: foodapp_route_degradation_threshold_met{job="foodapp"} == 1 and on(job,instance) up{job="foodapp"} == 1
+        labels: {severity: warning}
+      - alert: FoodAppTargetDown
+        expr: |
+          (up{job="foodapp"} == 0 and on(job,instance) up{job="foodapp"} offset 5s == 0)
+          or (absent(up{job="foodapp"}) and absent(up{job="foodapp"} offset 5s))
+        labels: {severity: critical}

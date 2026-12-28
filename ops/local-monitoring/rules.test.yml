@@ -1,0 +1,37 @@
+rule_files: [rules.yml]
+evaluation_interval: 5s
+tests:
+  - name: two incomplete plans then three then expiry and restart
+    interval: 5s
+    input_series:
+      - series: 'up{job="foodapp36",instance="api:9100"}'
+        values: '1x10'
+      - series: 'foodapp_route_degradation_threshold_met{job="foodapp36",instance="api:9100"}'
+        values: '0 0 1 1 1 1 1 0 1 0 0'
+    alert_rule_test:
+      - {eval_time: 5s, alertname: FoodAppRouteDegraded, exp_alerts: []}
+      - eval_time: 10s
+        alertname: FoodAppRouteDegraded
+        exp_alerts:
+          - exp_labels: {job: foodapp36, instance: "api:9100", severity: warning}
+      - {eval_time: 35s, alertname: FoodAppRouteDegraded, exp_alerts: []}
+      - {eval_time: 45s, alertname: FoodAppRouteDegraded, exp_alerts: []}
+      - {eval_time: 50s, alertname: FoodAppTargetDown, exp_alerts: []}
+  - name: missed scrapes and removed target
+    interval: 5s
+    input_series:
+      - series: 'up{job="foodapp36",instance="api:9100"}'
+        values: '1 0 0 1 stale _ 1'
+    alert_rule_test:
+      - {eval_time: 5s, alertname: FoodAppTargetDown, exp_alerts: []}
+      - eval_time: 10s
+        alertname: FoodAppTargetDown
+        exp_alerts:
+          - exp_labels: {job: foodapp36, instance: "api:9100", severity: critical}
+      - {eval_time: 15s, alertname: FoodAppTargetDown, exp_alerts: []}
+      - {eval_time: 20s, alertname: FoodAppTargetDown, exp_alerts: []}
+      - eval_time: 25s
+        alertname: FoodAppTargetDown
+        exp_alerts:
+          - exp_labels: {job: foodapp36, severity: critical}
+      - {eval_time: 30s, alertname: FoodAppTargetDown, exp_alerts: []}

@@ -1,0 +1,6 @@
+apiVersion: 1
+providers:
+  - name: FoodApp
+    type: file
+    options:
+      path: /dashboards
