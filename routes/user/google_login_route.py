@@ -8,6 +8,8 @@ from . import user_bp
 
 @user_bp.route("/google-login", methods=["POST"])
 def google_login():
+    if not CLIENT_ID:
+        return jsonify(error="Google login unavailable"), 503
     data = request.get_json()
     token = data.get("idToken")
 

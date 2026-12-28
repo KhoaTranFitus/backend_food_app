@@ -155,7 +155,7 @@ Xác thực email bằng mã được gửi
       "longitude": 106.6297
     }
   },
-  "idToken": "eyJhbGciOiJSUzI1NiIsImtpZCI6IjEyMyJ9..."
+  "idToken": "<FIREBASE_ID_TOKEN>"
 }
 ```
 
@@ -196,7 +196,7 @@ Xác thực email bằng mã được gửi
 **Request Body:**
 ```json
 {
-  "idToken": "eyJhbGciOiJSUzI1NiIsImtpZCI6IjEyMyJ9..."
+  "idToken": "<FIREBASE_ID_TOKEN>"
 }
 ```
 

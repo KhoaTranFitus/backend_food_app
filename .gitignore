@@ -1,7 +1,4 @@
 # --- Bí Mật & Credentials ---
-# Ẩn file biến môi trường
-.env
-File.env
 
 # Ẩn các file service account key (ví dụ: Firebase, Google Cloud)
 *-firebase-adminsdk-*.json
@@ -45,4 +42,74 @@ placeID/
 *_backup_*.json
 
 # --- IDE ---
-.vscode/
+.vscode/*
+!.vscode/extensions.json
+
+# Local configuration and service-account material
+*.env
+*.pem
+*.key
+*.log
+firebase_auth*.json
+*firebase-adminsdk*.json
+serviceAccount*.json
+.ruff_cache/
+.demo-local/
+
+# Local Phase 2 checks
+.pytest_cache/
+.coverage
+coverage/
+.phase2/
+
+# Private local configuration, credentials and signing material
+.env*
+*.env.*
+!.env.example
+.envrc
+.npmrc
+*.p12
+*.pfx
+*.jks
+*.keystore
+*.p8
+*.mobileprovision
+*.secrets.json
+*.credentials.json
+credentials.json
+service-account*.json
+*service_account*.json
+firebase-admin*.json
+google-services.json
+GoogleService-Info.plist
+secrets/
+foodapp-keys/
+private-36g*/
+trial.json
+limits.db*
+grafana-password.txt
+session.json
+session-ended.json
+check-digests.json
+phone-account.json
+canaries.json
+iPhone.png
+FoodApp-iPhone*.png
+FoodApp-*-iPhone*.png
+.phase3/
+phase-36g/
+
+# Generated emulator state and local map extracts
+firebase-export-metadata.json
+auth_export/
+database_export/
+emulator-data/
+.firebase/
+firebase-debug*.log
+*-debug.log
+*.osrm
+*.osrm.*
+*.sqlite
+*.sqlite3
+*.sqlite-wal
+*.sqlite-shm

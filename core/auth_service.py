@@ -1,110 +1,98 @@
-from email.mime.text import MIMEText
-import random
-import os
-from dotenv import load_dotenv
-import firebase_admin
-from firebase_admin import credentials, auth, db
-import smtplib
+"""Live authentication only. The demo has a separate blueprint and identity store."""
+from time import monotonic
+from core.telemetry import dependency
 import json
-from flask import request # ⭐️ BỔ SUNG: Import request để sử dụng trong hàm mới ⭐️
+import os
+import smtplib
+from email.mime.text import MIMEText
+from pathlib import Path
+from threading import Lock
 
-# Tải các biến môi trường
-BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-ENV_PATH = os.path.join(BASE_DIR, ".env")
-USERS_PATH = os.path.join(BASE_DIR, "data", "users.json")
-KEY_PATH = os.path.join(BASE_DIR, "firebase_auth.json")
-print(f":mag: Loading env from: {ENV_PATH}")
-load_dotenv(ENV_PATH)
+import firebase_admin
+from firebase_admin import auth, credentials
+from flask import current_app, g, request
 
-# Lấy biến môi trường
-API_KEY = os.getenv('GOOGLE_API_KEY')
-DB_URL = os.getenv('FIREBASE_DB_URL')
-SENDER_EMAIL = os.getenv('SENDER_EMAIL')
-SENDER_APP_PASSWORD = os.getenv('SENDER_APP_PASSWORD')
+BASE_DIR = Path(__file__).resolve().parent.parent
+USERS_PATH = BASE_DIR / "data" / "users.json"
+KEY_PATH = Path(os.getenv("GOOGLE_APPLICATION_CREDENTIALS") or BASE_DIR / "firebase_auth.json")
+API_KEY = os.getenv("GOOGLE_API_KEY")
+DB_URL = os.getenv("FIREBASE_DB_URL")
+CLIENT_ID = os.getenv("GOOGLE_CLIENT_ID")
+SENDER_EMAIL = os.getenv("SENDER_EMAIL")
+SENDER_APP_PASSWORD = os.getenv("SENDER_APP_PASSWORD")
+_init_lock = Lock()
 
-# CLIENT_ID của t trên Google Cloud
-CLIENT_ID = "656361181569-n6ec9pgtupmk4go4k22qmukrfu2gid8g.apps.googleusercontent.com"
 
-# Khởi tạo Firebase
-try:
-    cred = credentials.Certificate(KEY_PATH)
-    firebase_admin.initialize_app(cred, {
-        'databaseURL': DB_URL
-    })
-    print("✔️ KHỞI TẠO FIREBASE THÀNH CÔNG!")
-except FileNotFoundError:
-    print(f":x: LỖI: Không tìm thấy file key Firebase tại: {KEY_PATH}")
-except Exception as e:
-    print(f":x: LỖI KHỞI TẠO FIREBASE: {e}")
+def check_config():
+    missing = [key for key in ("GOOGLE_API_KEY", "FIREBASE_DB_URL") if not os.getenv(key)]
+    if not KEY_PATH.is_file():
+        missing.append("GOOGLE_APPLICATION_CREDENTIALS")
+    if os.getenv("FIREBASE_AUTH_EMULATOR_HOST"):
+        raise RuntimeError("Live authentication cannot use the Firebase emulator")
+    if missing:
+        raise RuntimeError("Missing live configuration: " + ", ".join(missing))
 
-# Hàm gửi email
+
+def connect():
+    """Initialize the local SDK once. Never perform an upstream health probe."""
+    with _init_lock:
+        try:
+            firebase_admin.get_app()
+        except ValueError:
+            try:
+                firebase_admin.initialize_app(credentials.Certificate(str(KEY_PATH)),
+                                              {"databaseURL": DB_URL})
+            except Exception:
+                current_app.logger.error("Firebase initialization failed")
+                return False
+    return True
+
+
 def send_verification_email(to_email, code):
     try:
-        print(f":incoming_envelope: Đang gửi mã xác thực tới {to_email}...")
-        msg = MIMEText(f"Mã xác thực của bạn là: {code}")
+        msg = MIMEText(f"Mã xác thực của bạn là {code}")
         msg["Subject"] = "Xác thực tài khoản Food App"
         msg["From"] = SENDER_EMAIL
         msg["To"] = to_email
-
-        print(f"SENDER_EMAIL={SENDER_EMAIL}")
-        print(f"SENDER_APP_PASSWORD={'*' * len(SENDER_APP_PASSWORD) if SENDER_APP_PASSWORD else None}")
-
-        with smtplib.SMTP_SSL("smtp.gmail.com", 465) as server:
+        with smtplib.SMTP_SSL("smtp.gmail.com", 465, timeout=10) as server:
             server.login(SENDER_EMAIL, SENDER_APP_PASSWORD)
             server.send_message(msg)
-            print(f":white_check_mark: Đã gửi email xác thực tới {to_email}")
-    except Exception as e:
-        print(f":x: Lỗi khi gửi email: {e}")
+    except Exception:
+        current_app.logger.error("Verification email delivery failed")
 
-# Hàm load thông tin user
+
 def load_users():
-    if not os.path.exists(USERS_PATH):
+    if not USERS_PATH.is_file():
         return {}
-    with open(USERS_PATH, 'r', encoding='utf-8') as f:
-        return json.load(f)
+    with USERS_PATH.open(encoding="utf-8") as source:
+        return json.load(source)
 
-# ⭐️ HÀM MỚI: Lấy UID từ Header Authorization ⭐️
+
 def get_uid_from_auth_header():
-    """Lấy và xác thực Firebase ID Token từ Header Authorization, trả về UID."""
-    
-    auth_header = request.headers.get('Authorization')
-    if not auth_header:
-        raise ValueError("Missing Authorization header")
-
-    # Format phải là "Bearer <token>"
+    if "verified_uid" in g:
+        return g.verified_uid
+    parts = request.headers.get("Authorization", "").split()
+    if len(parts) != 2 or parts[0].lower() != "bearer" or parts[1].startswith("demo-"):
+        raise ValueError("Invalid authorization header")
+    started = monotonic()
     try:
-        id_token = auth_header.split(' ')[1]
-    except IndexError:
-        raise ValueError("Invalid Authorization header format")
+        claims = auth.verify_id_token(parts[1], clock_skew_seconds=5)
+    except auth.CertificateFetchError:
+        dependency("firebase","unavailable",started)
+        raise AuthUnavailable() from None
+    except (auth.InvalidIdTokenError, ValueError):
+        dependency("firebase","invalid_token",started)
+        raise ValueError("Invalid or expired token") from None
+    except Exception:
+        dependency("firebase","unavailable",started)
+        raise AuthUnavailable() from None
+    if not isinstance(claims, dict) or not isinstance(claims.get("uid"), str) or not claims["uid"]:
+        dependency("firebase","invalid_token",started)
+        raise ValueError("Invalid token")
+    dependency("firebase","ok",started)
+    g.verified_uid = claims["uid"]
+    return g.verified_uid
 
-    try:
-        # Xác thực token bằng Firebase Admin SDK
-        # check_revoked=False để giảm overhead và tránh một số lỗi timing
-        decoded_token = auth.verify_id_token(id_token, check_revoked=False)
-        uid = decoded_token['uid']
-        return uid
-    except auth.ExpiredIdTokenError:
-        # Token hết hạn - cần login lại
-        print(":x: Token expired - user needs to login again")
-        raise ValueError("Token expired, please login again")
-    except auth.InvalidIdTokenError as e:
-        error_msg = str(e)
-        print(f":x: Token verification failed: {error_msg}")
-        
-        # Xử lý clock skew (token "used too early")
-        if "too early" in error_msg.lower():
-            print("⚠️ Clock skew detected - accepting token with relaxed validation")
-            try:
-                import jwt
-                decoded = jwt.decode(id_token, options={"verify_signature": False})
-                uid = decoded.get('uid') or decoded.get('user_id') or decoded.get('sub')
-                if uid:
-                    print(f"✅ Clock skew workaround successful for uid: {uid}")
-                    return uid
-            except Exception as jwt_error:
-                print(f"❌ Clock skew workaround failed: {jwt_error}")
-        
-        raise ValueError("Invalid or expired token")
-    except Exception as e:
-        print(f":x: Unexpected token verification error: {e}")
-        raise ValueError("Invalid or expired token")
+
+class AuthUnavailable(RuntimeError):
+    """The SDK could not establish identity. Never grant access in this case."""

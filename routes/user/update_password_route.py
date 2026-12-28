@@ -22,11 +22,9 @@ def change_password_logged_in():
     user_data = user_ref.get()
     
     if not user_data or "email" not in user_data:
-        print(f"Không tìm thấy email trong Database cho UID {uid}")
         return jsonify({"error": "Lỗi dữ liệu user (không tìm thấy email)."}), 404
     
     email = user_data["email"]
-    print(f"Đang thử đổi pass cho email: {email}")
 
     verify_url = f"https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key={API_KEY}"
     payload = {
@@ -41,8 +39,6 @@ def change_password_logged_in():
         
         if "error" in result:
             error_msg = result["error"].get("message", "")
-            print("Lỗi từ Firebase:", error_msg)
-            print("Chi tiết:", result)
 
             if error_msg == "INVALID_PASSWORD" or error_msg == "INVALID_LOGIN_CREDENTIALS":
                 return jsonify({"error": "Mật khẩu cũ không đúng."}), 401
@@ -54,10 +50,8 @@ def change_password_logged_in():
                 return jsonify({"error": f"Lỗi xác thực: {error_msg}"}), 400
 
         auth.update_user(uid, password=new_password)
-        print("Đổi mật khẩu thành công!")
         
         return jsonify({"message": "Đổi mật khẩu thành công!"}), 200
 
     except Exception as e:
-        print(f"❌ Lỗi server: {e}")
         return jsonify({"error": f"Lỗi hệ thống: {e}"}), 500

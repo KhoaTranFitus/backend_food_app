@@ -47,11 +47,9 @@ def favorite_toggle_restaurant():
     try:
         user_ref.update(data_to_update)
     except Exception as e:
-        print(f"Lỗi cập nhật favorites: {e}")
         # Trả về lỗi 500 chi tiết hơn
         return jsonify({"error": f"Lỗi server cục bộ khi cập nhật database: {e}"}), 500
 
-    print(f"✅ USER FAVORITES LIST: {favorites}") 
 
     # Trả về danh sách favorites mới
     return jsonify({

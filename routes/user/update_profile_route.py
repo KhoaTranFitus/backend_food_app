@@ -44,5 +44,4 @@ def update_profile():
         }), 200
 
     except Exception as e:
-        print(f"Lỗi update profile: {e}")
         return jsonify({"error": f"Lỗi khi cập nhật hồ sơ: {e}"}), 500
