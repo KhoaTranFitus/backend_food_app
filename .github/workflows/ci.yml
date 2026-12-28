@@ -1,0 +1,76 @@
+name: FoodApp CI
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      FOODAPP_MODE: test
+      EXPO_NO_DOTENV: '1'
+      EXPO_NO_TELEMETRY: '1'
+      TRIVY_DISABLE_TELEMETRY: 'true'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check the source tree for accidental secrets
+        run: |
+          set -euo pipefail
+          archive="$RUNNER_TEMP/gitleaks.tar.gz"
+          curl -fsSL --retry 2 -o "$archive" https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz
+          echo "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  $archive" | sha256sum -c -
+          tar -xzf "$archive" -C "$RUNNER_TEMP" gitleaks
+          "$RUNNER_TEMP/gitleaks" dir . --redact=100 --no-banner
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13'
+      - name: Install and verify test dependencies
+        run: |
+          python -m pip install --only-binary=:all: -r requirements-dev.txt
+          python -m pip check
+      - name: Lint and exercise API contracts offline
+        run: |
+          python -m ruff check --select E9,F63,F7,F82 .
+          python -m pytest -q --junitxml="$RUNNER_TEMP/pytest.xml"
+          python -m scripts.check_demo
+          python -m scripts.check_identity
+      - name: Validate monitoring and alert boundaries
+        run: |
+          set -euo pipefail
+          promtool() {
+            docker run --rm --network none --entrypoint /bin/promtool --workdir /etc/prometheus \
+              -v "$PWD/ops/prometheus:/etc/prometheus:ro" \
+              prom/prometheus:v3.5.0@sha256:63805ebb8d2b3920190daf1cb14a60871b16fd38bed42b857a3182bc621f4996 "$@"
+          }
+          promtool check config prometheus.yml
+          promtool check rules rules.yml
+          promtool test rules rules.test.yml
+      - name: Install verified Trivy
+        run: |
+          set -euo pipefail
+          archive="$RUNNER_TEMP/trivy.tar.gz"
+          curl -fsSL --retry 2 -o "$archive" https://github.com/aquasecurity/trivy/releases/download/v0.77.0/trivy_0.77.0_Linux-64bit.tar.gz
+          echo "c9504e6ff8184b91e8e7266c84ad8538f76347f1e5488e07cb083855883cd9a6  $archive" | sha256sum -c -
+          tar -xzf "$archive" -C "$RUNNER_TEMP" trivy
+      - name: Build once, run and scan the same demo image
+        run: |
+          set -euo pipefail
+          docker build --provenance=false -t "foodapp-demo:$GITHUB_SHA" .
+          image=$(docker image inspect "foodapp-demo:$GITHUB_SHA" --format '{{.Id}}')
+          echo "Image ID $image" >> "$GITHUB_STEP_SUMMARY"
+          trap 'docker rm -f foodapp-ci-test >/dev/null 2>&1 || true' EXIT
+          docker run -d --name foodapp-ci-test --read-only --cap-drop ALL --security-opt no-new-privileges:true --tmpfs /tmp:rw,noexec,nosuid,size=16m -p 127.0.0.1:15500:5000 "$image"
+          curl --retry 12 --retry-delay 1 --retry-connrefused -fsS http://127.0.0.1:15500/health/ready
+          python scripts/smoke.py --port 15500 --idle
+          python -m scripts.check_container --container foodapp-ci-test --single-image
+          "$RUNNER_TEMP/trivy" image --image-src docker --scanners vuln --severity HIGH,CRITICAL --exit-code 1 --no-progress "$image"
