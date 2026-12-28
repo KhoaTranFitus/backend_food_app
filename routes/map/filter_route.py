@@ -38,17 +38,6 @@ def filter_map_markers():
         filter_tags = data.get('tags', [])
         limit = data.get('limit', None)  # None = không giới hạn
         
-        # 🔍 LOGGING REQUEST
-        print(f"\n{'='*60}")
-        print(f"🗺️  MAP FILTER REQUEST")
-        print(f"{'='*60}")
-        print(f"📍 User Location: ({user_lat}, {user_lon})")
-        print(f"📏 Radius: {radius} km")
-        print(f"📂 Categories: {filter_categories}")
-        print(f"💰 Price: {min_price} - {max_price}")
-        print(f"⭐ Rating: {min_rating} - {max_rating}")
-        print(f"🏷️  Tags: {filter_tags}")
-        print(f"{'='*60}\n")
         
         # Hàm parse price_range string thành số
         def parse_price_range(price_range_str):
@@ -202,27 +191,6 @@ def filter_map_markers():
         # Giới hạn số lượng kết quả nếu có limit
         if limit is not None:
             filtered_restaurants = filtered_restaurants[:limit]
-        
-        # 📊 LOGGING RESULTS
-        print(f"📊 FILTER RESULTS:")
-        print(f"   ✅ Matched: {len(filtered_restaurants)} restaurants")
-        print(f"   📝 Total checked: {total_checked}")
-        print(f"   ❌ Skipped breakdown:")
-        print(f"      - No coordinates: {skipped_no_coords}")
-        print(f"      - Outside radius: {skipped_distance}")
-        print(f"      - Category mismatch: {skipped_category}")
-        print(f"      - Price mismatch: {skipped_price}")
-        print(f"      - Rating mismatch: {skipped_rating}")
-        print(f"      - Tags mismatch: {skipped_tags}")
-        
-        if len(filtered_restaurants) > 0:
-            print(f"   🏆 Top 3 results:")
-            for i, r in enumerate(filtered_restaurants[:3]):
-                dist_str = f"{r.get('distance', 'N/A')} km" if r.get('distance') else "N/A"
-                print(f"      {i+1}. {r['name']} - {dist_str} - ⭐{r['rating']}")
-        else:
-            print(f"   ⚠️  No results found! Check filters.")
-        print(f"{'='*60}\n")
         
         return jsonify({
             "success": True,

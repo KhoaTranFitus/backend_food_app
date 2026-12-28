@@ -122,12 +122,10 @@ def create_review():
              rating_ref.set(new_weighted_rating)
              response_data['review']['new_restaurant_rating'] = new_weighted_rating
              
-        print(f"✅ LƯU REVIEW THÀNH CÔNG. Restaurant {target_id}. New Rating: {new_weighted_rating}")
         
         return jsonify(response_data), 201
 
     except Exception as e:
-        print(f"🔥 LỖI GHI FIREBASE: {e}")
         return jsonify({"error": "Lỗi server khi lưu đánh giá. Kiểm tra Firebase Rules."}), 500
 
 
@@ -165,7 +163,6 @@ def get_restaurant_reviews(restaurant_id):
         }), 200
         
     except Exception as e:
-        print(f"Lỗi khi tải đánh giá từ Firebase: {e}")
         return jsonify({"error": "Lỗi server khi tải đánh giá."}), 500
 
 
@@ -212,5 +209,4 @@ def delete_review(review_id):
         }), 200
 
     except Exception as e:
-        print(f"Lỗi khi xóa đánh giá: {e}")
         return jsonify({"error": "Lỗi server khi xóa đánh giá."}), 500

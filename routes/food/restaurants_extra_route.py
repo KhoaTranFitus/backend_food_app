@@ -63,7 +63,6 @@ def get_nearby_restaurants():
     except ValueError:
         return jsonify({"error": "Invalid parameters"}), 400
     except Exception as e:
-        print(f"Error in nearby search: {e}")
         return jsonify({"error": str(e)}), 500
 
 @food_bp.route('/restaurants/category/<int:category_id>', methods=['GET'])

@@ -27,7 +27,7 @@ def get_restaurant_detail(restaurant_id):
         if firebase_rating is not None:
             real_rating = firebase_rating
     except Exception as e:
-        print(f"Lỗi lấy rating Firebase: {e}")
+        pass
 
     # 4. Gộp dữ liệu lại
     detail = {

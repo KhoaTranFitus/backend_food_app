@@ -1,0 +1,39 @@
+{
+  "favorites": [
+    {
+      "address": "01 Đường Mẫu",
+      "coordinates": {
+        "lat": 10.775,
+        "lon": 106.699
+      },
+      "id": 1,
+      "image_url": null,
+      "name": "Phở Mây",
+      "rating": 4.8
+    },
+    {
+      "address": "02 Đường Mẫu",
+      "coordinates": {
+        "lat": 10.776,
+        "lon": 106.701
+      },
+      "id": 2,
+      "image_url": null,
+      "name": "Bánh mì Nắng",
+      "rating": 4.7
+    },
+    {
+      "address": "03 Đường Mẫu",
+      "coordinates": {
+        "lat": 10.779,
+        "lon": 106.702
+      },
+      "id": 3,
+      "image_url": null,
+      "name": "Cơm Sen",
+      "rating": 4.6
+    }
+  ],
+  "total": 3,
+  "user_id": "an"
+}

@@ -88,7 +88,7 @@ def _sync_ratings_from_firebase(restaurant_list):
                         res['rating'] = new_data['rating']
                         
     except Exception as e:
-        print(f"⚠️ Lỗi khi đồng bộ rating từ Firebase: {e}")
+        pass
         # Nếu lỗi thì vẫn trả về list cũ, không làm crash app
 
 

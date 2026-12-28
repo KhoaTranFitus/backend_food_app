@@ -1,0 +1,56 @@
+[
+  {
+    "id": 1,
+    "name": "Phở Mây",
+    "address": "01 Đường Mẫu",
+    "lat": 10.775,
+    "lon": 106.699,
+    "rating": 4.8,
+    "category_id": 2
+  },
+  {
+    "id": 2,
+    "name": "Bánh mì Nắng",
+    "address": "02 Đường Mẫu",
+    "lat": 10.776,
+    "lon": 106.701,
+    "rating": 4.7,
+    "category_id": 1
+  },
+  {
+    "id": 3,
+    "name": "Cơm Sen",
+    "address": "03 Đường Mẫu",
+    "lat": 10.779,
+    "lon": 106.702,
+    "rating": 4.6,
+    "category_id": 3
+  },
+  {
+    "id": 4,
+    "name": "Bún Chay Lá",
+    "address": "04 Đường Mẫu",
+    "lat": 10.777,
+    "lon": 106.695,
+    "rating": 4.5,
+    "category_id": 3
+  },
+  {
+    "id": 5,
+    "name": "Phở Gừng",
+    "address": "05 Đường Mẫu",
+    "lat": 10.772,
+    "lon": 106.697,
+    "rating": 4.4,
+    "category_id": 2
+  },
+  {
+    "id": 6,
+    "name": "Cơm Tấm Mộc",
+    "address": "06 Đường Mẫu",
+    "lat": 10.771,
+    "lon": 106.699,
+    "rating": 4.3,
+    "category_id": 4
+  }
+]

@@ -83,6 +83,4 @@ def search_food():
         })
 
     except Exception as e:
-        import traceback
-        print(f"Lỗi Search: {e}\n{traceback.format_exc()}")
         return jsonify({"error": "Internal server error"}), 500

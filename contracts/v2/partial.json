@@ -1,0 +1,52 @@
+{
+  "route": [
+    {
+      "address": "01 Đường Mẫu",
+      "coordinates": {
+        "lat": 10.775,
+        "lon": 106.699
+      },
+      "distance_from_previous": 0.0,
+      "id": 1,
+      "image_url": null,
+      "name": "Phở Mây",
+      "order": 1,
+      "rating": 4.8
+    },
+    {
+      "address": "02 Đường Mẫu",
+      "coordinates": {
+        "lat": 10.776,
+        "lon": 106.701
+      },
+      "distance_from_previous": 0.25,
+      "id": 2,
+      "image_url": null,
+      "name": "Bánh mì Nắng",
+      "order": 2,
+      "rating": 4.7
+    },
+    {
+      "address": "03 Đường Mẫu",
+      "coordinates": {
+        "lat": 10.779,
+        "lon": 106.702
+      },
+      "distance_from_previous": 0.35,
+      "id": 3,
+      "image_url": null,
+      "name": "Cơm Sen",
+      "order": 3,
+      "rating": 4.6
+    }
+  ],
+  "route_coordinates": [],
+  "total_distance_km": 0.6,
+  "total_stops": 3,
+  "user_id": "an",
+  "route_status": "partial",
+  "missing_segments": 1,
+  "total_segments": 2,
+  "has_origin": false,
+  "distance_estimated": true
+}

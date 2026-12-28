@@ -9,7 +9,7 @@ from datetime import datetime
 from uuid import uuid4
 import os
 import json
-import requests
+from core.providers import chat_reply, ProviderError
 from typing import List, Dict, Optional
 
 # Import data từ backend
@@ -19,27 +19,10 @@ from core.auth_service import get_uid_from_auth_header
 from firebase_admin import db
 from services.tomtom_service import get_route_coordinates
 
-# Load environment variables
-from dotenv import load_dotenv, dotenv_values
+from core.database import RESTAURANTS
+from core.itinerary import favorites_response, itinerary_response
 
-load_dotenv()
-
-# Lấy API key (ưu tiên từ environment variable)
-API_KEY = os.getenv("OPENAI_API_KEY", "").strip()
-
-# Nếu không có trong env, thử lấy từ .env file trong chatbot folder
-if not API_KEY:
-    env_path = os.path.join(os.path.dirname(__file__), ".env")
-    if os.path.exists(env_path):
-        config = dotenv_values(env_path)
-        API_KEY = config.get("OPENAI_API_KEY", "").strip().strip('"').strip("'")
-
-# Validate API key
-if not API_KEY or not API_KEY.startswith("sk-"):
-    print("⚠️  WARNING: API key không được cấu hình đúng. Chatbot có thể không hoạt động.")
-    print(f"   API_KEY value: {API_KEY[:20] if API_KEY else 'None'}...")
-else:
-    print("✅ API key loaded successfully")
+API_KEY = os.getenv("OPENAI_API_KEY")
 
 # Conversation memory (in-memory)
 conversations: Dict[str, List[Dict]] = {}
@@ -66,7 +49,6 @@ def get_user_favorites(user_id: str) -> List[Dict]:
         
         return favorite_restaurants
     except Exception as e:
-        print(f"⚠️ Error getting user favorites: {e}")
         return []
 
 def get_restaurant_context() -> str:
@@ -83,7 +65,6 @@ def get_restaurant_context() -> str:
                 restaurants_context += f"  📍 {address}\n"
                 restaurants_context += f"  ⭐ Rating: {rating}/5\n"
             except Exception as e:
-                print(f"⚠️  Error formatting restaurant: {e}")
                 continue
     return restaurants_context
 
@@ -101,7 +82,6 @@ def _parse_price(price_range: str) -> int:
 def find_restaurants_by_dish(query: str) -> List[Dict]:
     """Tìm nhà hàng theo tên món ăn từ user query"""
     try:
-        print(f"🍽️ Searching restaurants by dish: {query}")
         
         results_dict = {}  # Dùng dict để tránh duplicate
         query_lower = query.lower()
@@ -135,17 +115,14 @@ def find_restaurants_by_dish(query: str) -> List[Dict]:
                         results_dict[restaurant_id]['matching_dishes'].append(item)
         
         results = list(results_dict.values())
-        print(f"✅ Found {len(results)} restaurants with matching dishes")
         return results[:10]
         
     except Exception as e:
-        print(f"❌ Error in find_restaurants_by_dish: {e}")
         return []
 
 def find_restaurants_by_name(query: str) -> List[Dict]:
     """Tìm nhà hàng theo TÊN QUÁN từ user query"""
     try:
-        print(f"🏪 Searching restaurants by name: {query}")
         
         results = []
         query_normalized = normalize_text(query)
@@ -162,24 +139,19 @@ def find_restaurants_by_name(query: str) -> List[Dict]:
             
             if match:
                 results.append(restaurant)
-                print(f"  ✅ Found by name: {restaurant.get('name')}")
         
-        print(f"📊 Found {len(results)} restaurants by name")
         return results[:10]
         
     except Exception as e:
-        print(f"❌ Error in find_restaurants_by_name: {e}")
         return []
 
 def find_restaurants_by_location(query: str) -> List[Dict]:
     """Tìm nhà hàng theo ĐỊA ĐIỂM từ user query - sử dụng normalize_text()"""
     try:
-        print(f"🔍 Searching restaurants by location: {query}")
         
         results = []
         query_normalized = normalize_text(query)  # Chuyển thành: "ho chi minh"
         
-        print(f"📍 Normalized query: {query_normalized}")
         
         # Các biến thể địa điểm (đã normalize)
         location_variants = {
@@ -195,7 +167,6 @@ def find_restaurants_by_location(query: str) -> List[Dict]:
         is_nearby_query = any(keyword in query_normalized for keyword in nearby_keywords)
         
         if is_nearby_query:
-            print("📍 Detected 'nearby' query - returning top restaurants")
             # Trả về top restaurants (có thể sort theo rating)
             sorted_restaurants = sorted(
                 [r for r in DB_RESTAURANTS if isinstance(r, dict)],
@@ -209,7 +180,6 @@ def find_restaurants_by_location(query: str) -> List[Dict]:
             for variant in variants:
                 if variant in query_normalized:
                     matched_location = location_key
-                    print(f"✅ Matched location key: {location_key} (variant: {variant})")
                     break
             if matched_location:
                 break
@@ -233,14 +203,11 @@ def find_restaurants_by_location(query: str) -> List[Dict]:
                 for variant in location_variants[matched_location]:
                     if variant in address_normalized or any(variant in tag for tag in tags_normalized):
                         results.append(restaurant)
-                        print(f"  ✅ Found: {restaurant.get('name')} at {restaurant.get('address')}")
                         break
         
-        print(f"📊 Total found: {len(results)} restaurants by location")
         return results[:10]  # Return top 10
         
     except Exception as e:
-        print(f"❌ Error in find_restaurants_by_location: {e}")
         return []
 
 @chatbot_bp.route("/chat", methods=["POST"])
@@ -294,7 +261,6 @@ def chat():
         
         # Case 1: Có địa điểm + món ăn
         if location_results and dish_results:
-            print("🔎 Có cả địa điểm và món ăn - ưu tiên địa điểm, lọc theo món ăn")
             location_ids = {r.get('id') or r.get('name') for r in location_results}
             search_results = [r for r in dish_results if (r.get('id') or r.get('name')) in location_ids]
             search_type = "location_and_dish"
@@ -306,7 +272,6 @@ def chat():
         
         # Case 2: Có địa điểm + tên quán
         elif location_results and name_results:
-            print("🔎 Có cả địa điểm và tên quán - ưu tiên địa điểm, lọc theo tên quán")
             location_ids = {r.get('id') or r.get('name') for r in location_results}
             search_results = [r for r in name_results if (r.get('id') or r.get('name')) in location_ids]
             search_type = "location_and_name"
@@ -331,14 +296,11 @@ def chat():
             search_results = name_results
             search_type = "name_only"
         
-        print(f"🔎 Search results - Location: {len(location_results)}, Dish: {len(dish_results)}, Name: {len(name_results)}")
-        print(f"🔎 Search type: {search_type}, Total results: {len(search_results)}")
         
         # Áp dụng filter và sort dựa trên từ khóa
         if search_results:
             # Nếu có từ khóa về giá rẻ -> sắp xếp theo giá tăng dần
             if has_price_filter:
-                print("💰 Filtering by price - sorting by low to high price")
                 search_results = sorted(
                     search_results,
                     key=lambda x: _parse_price(x.get('price_range', '999999'))
@@ -347,7 +309,6 @@ def chat():
             
             # Nếu có từ khóa về đánh giá -> sắp xếp theo rating giảm dần
             elif has_rating_filter:
-                print("⭐ Filtering by rating - sorting by highest rating")
                 search_results = sorted(
                     search_results,
                     key=lambda x: float(x.get('rating', 0)),
@@ -381,7 +342,6 @@ def chat():
                 
                 all_restaurants_data.append(restaurant_info)
             except Exception as e:
-                print(f"⚠️  Error formatting restaurant data: {e}")
                 continue
         
 
@@ -405,7 +365,6 @@ def chat():
                 user_favorites_info += "\nLƯU Ý: Khi người dùng hỏi về 'quán yêu thích', 'quán đã lưu', 'favorite', hãy tham khảo danh sách này để gợi ý.\n"
         except Exception as e:
             # Không có token hoặc lỗi -> không hiển thị thông tin yêu thích
-            print(f"ℹ️  No user authentication or favorites: {e}")
             pass
 
         # Prepare system prompt với context về loại tìm kiếm
@@ -520,25 +479,7 @@ Hướng dẫn:
             "max_tokens": 600
         }
 
-        response = requests.post(url, headers=headers, json=payload, timeout=30)
-        
-        # Handle HTTP errors
-        if response.status_code != 200:
-            print(f"❌ OpenAI API error: {response.status_code}")
-            return jsonify({
-                "error": f"OpenAI API error: {response.status_code}"
-            }), 500
-        
-        result = response.json()
-
-        print(f"🤖 OpenAI Response: {result}")
-
-        if "error" in result:
-            error_msg = result['error'].get('message', 'Unknown error')
-            print(f"❌ API error: {error_msg}")
-            return jsonify({"error": f"API error: {error_msg}"}), 400
-
-        bot_response = result["choices"][0]["message"]["content"]
+        bot_response = chat_reply(url, headers, payload)
 
         # Lưu conversation với metadata
         conversation_entry = {
@@ -559,19 +500,11 @@ Hướng dẫn:
             "timestamp": datetime.now().isoformat()
         })
 
-    except requests.exceptions.Timeout:
-        print(f"❌ OpenAI API timeout")
-        return jsonify({"error": "Request timeout"}), 504
-        
-    except requests.exceptions.RequestException as e:
-        print(f"❌ Request error: {e}")
-        return jsonify({"error": f"Network error: {str(e)}"}), 500
-        
+    except ProviderError as exc:
+        return jsonify(error="Chat temporarily unavailable"), exc.status
+
     except Exception as e:
-        print(f"❌ Chat error: {e}")
-        import traceback
-        traceback.print_exc()
-        return jsonify({"error": f"Chat error: {str(e)}"}), 500
+        return jsonify({"error": "Chat error"}), 500
 
 
 @chatbot_bp.route("/chat/history/<conversation_id>", methods=["GET"])
@@ -585,7 +518,6 @@ def get_conversation_history(conversation_id: str):
             "total_messages": len(history)
         })
     except Exception as e:
-        print(f"❌ Error getting history: {e}")
         return jsonify({"error": f"Error: {str(e)}"}), 500
 
 
@@ -601,248 +533,13 @@ def chat_status():
     })
 
 
-@chatbot_bp.route("/chatbot/favorites-for-route", methods=["GET"])
+@chatbot_bp.get("/chatbot/favorites-for-route")
 def get_favorites_for_route():
-    """Lấy danh sách yêu thích để tạo lộ trình (cho popup chatbot)"""
-    try:
-        # Lấy user_id từ token
-        user_id = get_uid_from_auth_header()
-        
-        # Dùng hàm get_user_favorites() đã có sẵn
-        favorite_restaurants = get_user_favorites(user_id)
-        
-        # Format lại để phù hợp với frontend
-        formatted_favorites = []
-        for restaurant in favorite_restaurants:
-            lat = restaurant.get('lat')
-            lon = restaurant.get('lon')
-            
-            # Log warning nếu thiếu coordinates
-            if lat is None or lon is None:
-                print(f"⚠️  Favorite restaurant {restaurant.get('name')} missing coordinates: lat={lat}, lon={lon}")
-            
-            formatted_favorites.append({
-                "id": restaurant.get('id'),
-                "name": restaurant.get('name'),
-                "address": restaurant.get('address'),
-                "rating": restaurant.get('rating'),
-                "coordinates": {
-                    "lat": lat,
-                    "lon": lon
-                },
-                "image_url": restaurant.get('image_url')
-            })
-        
-        return jsonify({
-            "user_id": user_id,
-            "favorites": formatted_favorites,
-            "total": len(formatted_favorites)
-        }), 200
-        
-    except ValueError as e:
-        return jsonify({"error": str(e)}), 401
-    except Exception as e:
-        print(f"❌ Error getting favorites: {e}")
-        return jsonify({"error": f"Error: {str(e)}"}), 500
+    uid = get_uid_from_auth_header()
+    return favorites_response(uid, get_user_favorites(uid))
 
 
-@chatbot_bp.route("/chatbot/create-route", methods=["POST"])
+@chatbot_bp.post("/chatbot/create-route")
 def create_route():
-    """Tạo lộ trình từ các quán đã chọn với route coordinates thực tế"""
-    try:
-        # Lấy user_id từ token
-        user_id = get_uid_from_auth_header()
-        
-        data = request.get_json()
-        selected_ids = data.get("restaurant_ids", [])
-        user_location = data.get("user_location")  # {lat: X, lon: Y} hoặc None
-        
-        print(f"📍 Creating route for user {user_id}")
-        print(f"   Selected restaurants: {len(selected_ids)}")
-        print(f"   User location: {user_location}")
-        
-        # Validate: cần ít nhất 2 quán
-        if len(selected_ids) < 2:
-            return jsonify({
-                "error": "Vui lòng chọn ít nhất 2 quán để tạo lộ trình"
-            }), 400
-        
-        # Lấy thông tin các nhà hàng đã chọn
-        selected_restaurants = []
-        for restaurant_id in selected_ids:
-            restaurant_id_str = str(restaurant_id).strip()
-            for restaurant in DB_RESTAURANTS:
-                if str(restaurant.get('id', '')).strip() == restaurant_id_str:
-                    selected_restaurants.append(restaurant)
-                    break
-        
-        if len(selected_restaurants) < 2:
-            return jsonify({
-                "error": "Không tìm thấy đủ thông tin nhà hàng"
-            }), 404
-        
-        # Tối ưu thứ tự các quán (nearest neighbor algorithm)
-        # Bắt đầu từ vị trí user (nếu có) hoặc quán đầu tiên
-        if user_location:
-            start_lat = float(user_location.get('lat', 0))
-            start_lon = float(user_location.get('lon', 0))
-        else:
-            start_lat = float(selected_restaurants[0].get('lat', 0))
-            start_lon = float(selected_restaurants[0].get('lon', 0))
-        
-        route = []
-        remaining = selected_restaurants.copy()
-        current_lat, current_lon = start_lat, start_lon
-        
-        while remaining:
-            # Tìm quán gần nhất từ vị trí hiện tại
-            nearest = None
-            nearest_distance = float('inf')
-            
-            for restaurant in remaining:
-                lat = float(restaurant.get('lat', 0))
-                lon = float(restaurant.get('lon', 0))
-                
-                # Tính khoảng cách Euclidean
-                distance = ((lat - current_lat) ** 2 + (lon - current_lon) ** 2) ** 0.5
-                
-                if distance < nearest_distance:
-                    nearest_distance = distance
-                    nearest = restaurant
-            
-            if nearest:
-                route.append(nearest)
-                remaining.remove(nearest)
-                current_lat = float(nearest.get('lat', 0))
-                current_lon = float(nearest.get('lon', 0))
-        
-        print(f"✅ Optimized route order: {[r.get('name') for r in route]}")
-        
-        # 🗺️ Tính route coordinates thực tế bằng TomTom API
-        all_route_coordinates = []
-        
-        # Segment 1: user location → first restaurant (nếu có user_location)
-        if user_location:
-            user_lat = float(user_location.get('lat'))
-            user_lon = float(user_location.get('lon'))
-            first_lat = float(route[0].get('lat'))
-            first_lon = float(route[0].get('lon'))
-            
-            print(f"🌐 Segment 1: User ({user_lat}, {user_lon}) → {route[0].get('name')} ({first_lat}, {first_lon})")
-            
-            segment_coords = get_route_coordinates(user_lat, user_lon, first_lat, first_lon)
-            
-            if segment_coords and len(segment_coords) > 0:
-                all_route_coordinates.extend(segment_coords)
-                print(f"   ✅ Segment 1: Added {len(segment_coords)} points")
-                print(f"   📍 First point: {segment_coords[0]}")
-                print(f"   📍 Last point: {segment_coords[-1]}")
-            else:
-                print(f"   ⚠️  Segment 1: TomTom API failed, using straight line")
-                all_route_coordinates.append({"latitude": user_lat, "longitude": user_lon})
-                all_route_coordinates.append({"latitude": first_lat, "longitude": first_lon})
-        
-        # Segments giữa các restaurants
-        for i in range(len(route) - 1):
-            curr_name = route[i].get('name')
-            next_name = route[i+1].get('name')
-            curr_lat = float(route[i].get('lat'))
-            curr_lon = float(route[i].get('lon'))
-            next_lat = float(route[i+1].get('lat'))
-            next_lon = float(route[i+1].get('lon'))
-            
-            print(f"🌐 Segment {i+2}: {curr_name} ({curr_lat}, {curr_lon}) → {next_name} ({next_lat}, {next_lon})")
-            
-            segment_coords = get_route_coordinates(curr_lat, curr_lon, next_lat, next_lon)
-            
-            if segment_coords and len(segment_coords) > 0:
-                # Skip first point to avoid duplicates
-                if len(all_route_coordinates) > 0:
-                    segment_coords = segment_coords[1:]
-                
-                all_route_coordinates.extend(segment_coords)
-                print(f"   ✅ Segment {i+2}: Added {len(segment_coords)} points (after removing duplicate)")
-            else:
-                print(f"   ⚠️  Segment {i+2}: TomTom API failed, using straight line")
-                # Chỉ thêm điểm cuối (điểm đầu đã có từ segment trước)
-                all_route_coordinates.append({"latitude": next_lat, "longitude": next_lon})
-        
-        print(f"🗺️ TOTAL route coordinates: {len(all_route_coordinates)} points")
-        if len(all_route_coordinates) > 0:
-            print(f"   📍 Route starts at: {all_route_coordinates[0]}")
-            print(f"   📍 Route ends at: {all_route_coordinates[-1]}")
-            if len(all_route_coordinates) >= 5:
-                print(f"   🔍 First 5 points: {all_route_coordinates[:5]}")
-                print(f"   🔍 Last 5 points: {all_route_coordinates[-5:]}")
-        else:
-            print(f"   ⚠️  WARNING: No route coordinates generated!")
-        
-        # Format response
-        route_data = []
-        total_distance = 0
-        
-        for i, restaurant in enumerate(route):
-            lat = restaurant.get('lat')
-            lon = restaurant.get('lon')
-            
-            # Log warning nếu thiếu coordinates
-            if lat is None or lon is None:
-                print(f"⚠️  Restaurant {restaurant.get('name')} missing coordinates: lat={lat}, lon={lon}")
-            
-            route_item = {
-                "order": i + 1,
-                "id": restaurant.get('id'),
-                "name": restaurant.get('name'),
-                "address": restaurant.get('address'),
-                "rating": restaurant.get('rating'),
-                "coordinates": {
-                    "lat": lat,
-                    "lon": lon
-                },
-                "image_url": restaurant.get('image_url')
-            }
-            
-            # Tính khoảng cách từ điểm trước đó
-            if i > 0:
-                prev = route[i-1]
-                prev_lat = float(prev.get('lat', 0))
-                prev_lon = float(prev.get('lon', 0))
-                curr_lat = float(restaurant.get('lat', 0))
-                curr_lon = float(restaurant.get('lon', 0))
-                
-                distance = ((curr_lat - prev_lat) ** 2 + (curr_lon - prev_lon) ** 2) ** 0.5
-                distance_km = distance * 111  # Chuyển độ sang km (xấp xỉ)
-                
-                route_item["distance_from_previous"] = round(distance_km, 2)
-                total_distance += distance_km
-            else:
-                # Khoảng cách từ user location đến quán đầu tiên
-                if user_location:
-                    distance = ((float(lat) - start_lat) ** 2 + (float(lon) - start_lon) ** 2) ** 0.5
-                    distance_km = distance * 111
-                    route_item["distance_from_previous"] = round(distance_km, 2)
-                    total_distance += distance_km
-                else:
-                    route_item["distance_from_previous"] = 0
-            
-            route_data.append(route_item)
-        
-        response_data = {
-            "user_id": user_id,
-            "route": route_data,
-            "total_stops": len(route_data),
-            "total_distance_km": round(total_distance, 2),
-            "route_coordinates": all_route_coordinates,  # 🆕 Route coordinates thực tế
-            "created_at": datetime.now().isoformat()
-        }
-        
-        print(f"✅ Route created successfully with {len(all_route_coordinates)} coordinates")
-        return jsonify(response_data), 200
-        
-    except ValueError as e:
-        return jsonify({"error": str(e)}), 401
-    except Exception as e:
-        print(f"❌ Error creating route: {e}")
-        import traceback
-        traceback.print_exc()
-        return jsonify({"error": f"Error: {str(e)}"}), 500
+    return itinerary_response(get_uid_from_auth_header(), request.get_json(silent=True),
+                              RESTAURANTS, get_route_coordinates)

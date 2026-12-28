@@ -33,10 +33,8 @@ class DataLoader:
     def _load_json(self):
         try:
             with open(self.json_file_path, "r", encoding="utf-8") as f:
-                print(f"✅ Loaded JSON: {self.json_file_path}")
                 return json.load(f)
         except Exception as e:
-            print(f"❌ Failed to load JSON: {e}")
             return []
 
     # ======================================================
@@ -154,4 +152,3 @@ class DataLoader:
 
     def reload(self):
         self.data = self._load_json()
-        print("🔄 Data reloaded")

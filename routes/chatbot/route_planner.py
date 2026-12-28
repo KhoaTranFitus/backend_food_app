@@ -7,6 +7,7 @@ from firebase_admin import db
 from core.auth_service import get_uid_from_auth_header
 from core.database import RESTAURANTS
 import math
+import os
 
 def calculate_distance(lat1, lon1, lat2, lon2):
     """Tính khoảng cách giữa 2 điểm (km)"""
@@ -173,8 +174,6 @@ def plan_route_from_favorites():
         }), 200
         
     except Exception as e:
-        import traceback
-        print(f"❌ Error planning route: {e}\n{traceback.format_exc()}")
         return jsonify({"error": f"Server error: {str(e)}"}), 500
 
 
@@ -230,7 +229,9 @@ Hãy gợi ý một lộ trình ăn uống hợp lý (2-3 quán), ưu tiên các
         import requests
         from datetime import datetime
         
-        API_KEY = agent.API_KEY
+        API_KEY = os.getenv("OPENAI_API_KEY")
+        if not API_KEY:
+            return jsonify(error="Chat service unavailable"), 503
         
         url = "https://api.openai.com/v1/chat/completions"
         headers = {
@@ -260,6 +261,4 @@ Hãy gợi ý một lộ trình ăn uống hợp lý (2-3 quán), ưu tiên các
         }), 200
         
     except Exception as e:
-        import traceback
-        print(f"❌ Error suggesting route: {e}\n{traceback.format_exc()}")
         return jsonify({"error": f"Server error: {str(e)}"}), 500

@@ -1,0 +1,106 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "required": [
+    "user_id",
+    "route",
+    "total_stops",
+    "total_distance_km",
+    "route_coordinates"
+  ],
+  "properties": {
+    "user_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "route": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "coordinates",
+          "order",
+          "distance_from_previous"
+        ],
+        "properties": {
+          "id": {
+            "oneOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string",
+                "minLength": 1
+              }
+            ]
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "coordinates": {
+            "type": "object",
+            "required": [
+              "lat",
+              "lon"
+            ],
+            "properties": {
+              "lat": {
+                "type": "number",
+                "minimum": -90,
+                "maximum": 90
+              },
+              "lon": {
+                "type": "number",
+                "minimum": -180,
+                "maximum": 180
+              }
+            }
+          },
+          "order": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "distance_from_previous": {
+            "type": "number",
+            "minimum": 0
+          }
+        }
+      },
+      "minItems": 2
+    },
+    "total_stops": {
+      "type": "integer",
+      "minimum": 2
+    },
+    "total_distance_km": {
+      "type": "number",
+      "minimum": 0
+    },
+    "route_coordinates": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "latitude",
+          "longitude"
+        ],
+        "properties": {
+          "latitude": {
+            "type": "number",
+            "minimum": -90,
+            "maximum": 90
+          },
+          "longitude": {
+            "type": "number",
+            "minimum": -180,
+            "maximum": 180
+          }
+        }
+      },
+      "minItems": 2
+    }
+  }
+}
