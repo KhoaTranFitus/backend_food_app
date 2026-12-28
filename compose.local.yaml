@@ -1,0 +1,55 @@
+name: foodapp-36
+services:
+  firebase:
+    build: ./ops/local-emulators
+    image: foodapp-36-emulators:local
+    init: true
+    volumes: ["emulator-data:/state"]
+    stop_grace_period: 60s
+    networks: [private]
+    mem_limit: 650m
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:4400/emulators').then(r=>r.json()).then(s=>{if(!s.database||!s.auth)process.exit(1)})"]
+      interval: 8s
+      timeout: 4s
+      retries: 12
+  mailpit:
+    image: axllent/mailpit@sha256:1f1a10999bb1ff72519f4d2693b1e08d878dd90f3beeb6abb5ecf1889f960721
+    environment:
+      MP_MAX_MESSAGES: "100"
+      MP_DATABASE: /tmp/messages.db
+      MP_DISABLE_VERSION_CHECK: "true"
+    ports: ["127.0.0.1:18036:8025"]
+    networks: [private, loopback]
+    cap_drop: [ALL]
+    read_only: true
+    tmpfs: ["/tmp:rw,noexec,nosuid,size=32m,mode=1777"]
+    security_opt: ["no-new-privileges:true"]
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile.local
+    image: foodapp-36-api:local
+    environment:
+      FOODAPP_MODE: local
+    networks: [private, loopback]
+    ports: ["127.0.0.1:15536:5000"]
+    depends_on:
+      firebase: {condition: service_healthy}
+      mailpit: {condition: service_started}
+    volumes:
+      - ./data/restaurants.json:/app/data/restaurants.json:ro
+      - ./data/categories.json:/app/data/categories.json:ro
+      - ./data/menus.json:/app/data/menus.json:ro
+    cap_drop: [ALL]
+    read_only: true
+    tmpfs: ["/tmp:rw,noexec,nosuid,size=24m,mode=1777"]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 220m
+networks:
+  private: {internal: true}
+  loopback: {}
+volumes:
+  emulator-data: {}

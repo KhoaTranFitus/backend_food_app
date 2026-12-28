@@ -1,0 +1,24 @@
+# Optional local road network. Use with compose.local.yaml after preparing the extract.
+services:
+  roads:
+    image: ghcr.io/project-osrm/osrm-backend@sha256:e1929ae2818226284d7ef007329098a30851c11528ab3712bc9c8d68da78278b
+    command: ["osrm-routed","--algorithm","mld","--threads","2","--max-table-size","6","--max-viaroute-size","6","--verbosity","WARNING","/data/Saigon.osrm"]
+    networks: [private]
+    volumes:
+      - type: bind
+        source: ${FOODAPP_ROADS:?Set FOODAPP_ROADS to the prepared OSRM directory}
+        target: /data
+        read_only: true
+        bind:
+          create_host_path: false
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 480m
+    tmpfs: ["/tmp:rw,noexec,nosuid,size=8m,mode=1777"]
+  api:
+    environment:
+      FOODAPP_LOCAL_ROADS: "1"
+    depends_on:
+      roads:
+        condition: service_started

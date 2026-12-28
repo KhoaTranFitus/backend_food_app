@@ -1,0 +1,15 @@
+# Optional only. These paths must be outside the source tree.
+services:
+  api:
+    volumes:
+      - type: bind
+        source: ${FOODAPP_TRIAL_CONFIG:?Provide an approved read-only trial file}
+        target: /run/foodapp/trial.json
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${FOODAPP_TRIAL_STATE:?Provide the same persistent trial directory}
+        target: /var/lib/foodapp-trial
+        bind:
+          create_host_path: false

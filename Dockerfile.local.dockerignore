@@ -1,0 +1,14 @@
+**
+!Dockerfile.local
+!App.py
+!requirements-demo.txt
+!requirements-container.txt
+!core/
+core/**
+!core/search.py
+!core/itinerary.py
+!core/telemetry.py
+!core/providers.py
+!localapp/
+localapp/**
+!localapp/*.py

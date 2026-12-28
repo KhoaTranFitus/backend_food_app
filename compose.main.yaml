@@ -1,0 +1,12 @@
+name: foodapp-main
+services:
+  fixture:
+    extends: {file: compose.phase3.yaml, service: fixture}
+    image: foodapp-main:local
+  api:
+    extends: {file: compose.phase3.yaml, service: api}
+    image: foodapp-main:local
+    ports: !override ["127.0.0.1:15535:5000"]
+networks:
+  providers: {internal: true}
+  monitoring: {}

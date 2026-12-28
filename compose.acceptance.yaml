@@ -1,0 +1,7 @@
+# Overlay for isolated acceptance only. Use with project foodapp-36g.
+services:
+  api:
+    image: foodapp-36-api:acceptance
+    ports: !override ["127.0.0.1:15636:5000"]
+  mailpit:
+    ports: !override ["127.0.0.1:18136:8025"]

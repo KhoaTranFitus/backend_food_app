@@ -1,0 +1,21 @@
+# Deny by default. Only this offline demo is packaged.
+**
+!Dockerfile
+!requirements-demo.txt
+!requirements-container.txt
+!App.py
+!core/
+core/**
+!core/search.py
+!core/telemetry.py
+!core/providers.py
+!services/
+services/**
+!services/tomtom_service.py
+!core/itinerary.py
+!demo/
+demo/**
+!demo/__init__.py
+!demo/api.py
+!demo/main.py
+!demo/places.json

@@ -1,0 +1,18 @@
+name: foodapp-phase1
+services:
+  api:
+    build: .
+    image: foodapp-demo:phase1
+    ports:
+      - "${FOODAPP_HOST:-127.0.0.1}:${FOODAPP_PORT:-5000}:5000"
+    read_only: true
+    tmpfs:
+      - /tmp:size=16m,mode=1777
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    logging:
+      driver: json-file
+      options:
+        max-size: "5m"
+        max-file: "2"
