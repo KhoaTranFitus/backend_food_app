@@ -70,7 +70,7 @@ jobs:
           echo "Image ID $image" >> "$GITHUB_STEP_SUMMARY"
           trap 'docker rm -f foodapp-ci-test >/dev/null 2>&1 || true' EXIT
           docker run -d --name foodapp-ci-test --read-only --cap-drop ALL --security-opt no-new-privileges:true --tmpfs /tmp:rw,noexec,nosuid,size=16m -p 127.0.0.1:15500:5000 "$image"
-          curl --retry 12 --retry-delay 1 --retry-connrefused -fsS http://127.0.0.1:15500/health/ready
-          python scripts/smoke.py --port 15500 --idle
+          # Wait for Docker health before smoke.py probes readiness on the published port.
           python -m scripts.check_container --container foodapp-ci-test --single-image
+          python scripts/smoke.py --port 15500 --idle
           "$RUNNER_TEMP/trivy" image --image-src docker --scanners vuln --severity HIGH,CRITICAL --exit-code 1 --no-progress "$image"
