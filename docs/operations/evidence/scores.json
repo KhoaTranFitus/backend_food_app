@@ -1,0 +1,39 @@
+{
+  "rules": {
+    "cases": 12,
+    "service": 12,
+    "check": 12,
+    "correct_abstain": 2,
+    "expected_abstain": 2,
+    "incorrect_abstain": 0,
+    "failed": 0
+  },
+  "candidate": {
+    "cases": 12,
+    "service": 4,
+    "check": 3,
+    "correct_abstain": 0,
+    "expected_abstain": 2,
+    "incorrect_abstain": 0,
+    "failed": 0
+  },
+  "final": {
+    "cases": 12,
+    "service": 12,
+    "check": 12,
+    "correct_abstain": 2,
+    "expected_abstain": 2,
+    "incorrect_abstain": 0,
+    "failed": 0
+  },
+  "rules_ms": {
+    "median": 0.4942,
+    "maximum": 0.9527
+  },
+  "local_ms": {
+    "median": 2656.2349999999997,
+    "maximum": 4558.14
+  },
+  "fallbacks": 11,
+  "unknown_ids": 0
+}

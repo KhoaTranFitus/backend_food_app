@@ -1,0 +1,24 @@
+{
+  "case": "D002",
+  "profile": "foodapp",
+  "release": "test",
+  "schema": 1,
+  "evidence": [
+    {
+      "id": "E1",
+      "kind": "ai_timeout",
+      "value": 1,
+      "unit": "count",
+      "age_s": 3,
+      "source": "event"
+    },
+    {
+      "id": "E2",
+      "kind": "fallback",
+      "value": 1,
+      "unit": "flag",
+      "age_s": 2,
+      "source": "event"
+    }
+  ]
+}

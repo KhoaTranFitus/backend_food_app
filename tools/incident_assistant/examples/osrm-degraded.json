@@ -1,0 +1,40 @@
+{
+  "schema": 1,
+  "case": "R001",
+  "release": "3.6G",
+  "profile": "foodapp36",
+  "evidence": [
+    {
+      "id": "E1",
+      "kind": "osrm_offline",
+      "value": 1,
+      "unit": "flag",
+      "source": "drill",
+      "age_s": 19
+    },
+    {
+      "id": "E2",
+      "kind": "partial",
+      "value": 3,
+      "unit": "count",
+      "source": "drill",
+      "age_s": 9
+    },
+    {
+      "id": "E3",
+      "kind": "route_http_200",
+      "value": 3,
+      "unit": "count",
+      "source": "drill",
+      "age_s": 9
+    },
+    {
+      "id": "E4",
+      "kind": "route_alert",
+      "value": 1,
+      "unit": "flag",
+      "source": "prometheus",
+      "age_s": 0
+    }
+  ]
+}

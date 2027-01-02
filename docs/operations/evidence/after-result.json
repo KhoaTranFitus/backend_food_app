@@ -1,0 +1,13 @@
+{
+  "status": "insufficient",
+  "suspected_service": "unknown",
+  "user_impact": "Insufficient evidence to establish a single cause.",
+  "alternative": "Signals may be missing, stale or inconsistent.",
+  "evidence_ids": [],
+  "next_check_id": "gather",
+  "next_check": "Obtain current API readiness, route outcomes and dependency signals for one window.",
+  "runbook_id": "telemetry",
+  "runbook": "docs/operations/telemetry.md",
+  "source": "rules",
+  "fallback_reason": "none"
+}

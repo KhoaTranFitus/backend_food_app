@@ -1,0 +1,80 @@
+{
+  "schema": 1,
+  "case": "L000",
+  "profile": "foodapp",
+  "release": "unknown",
+  "evidence": [
+    {
+      "id": "E1",
+      "kind": "up",
+      "value": 1,
+      "unit": "flag",
+      "source": "prometheus",
+      "age_s": 5
+    },
+    {
+      "id": "E2",
+      "kind": "route_alert",
+      "value": 0,
+      "unit": "flag",
+      "source": "prometheus",
+      "age_s": 5
+    },
+    {
+      "id": "E3",
+      "kind": "partial",
+      "value": 0,
+      "unit": "count",
+      "source": "prometheus",
+      "age_s": 5
+    },
+    {
+      "id": "E4",
+      "kind": "complete",
+      "value": 1,
+      "unit": "count",
+      "source": "prometheus",
+      "age_s": 5
+    },
+    {
+      "id": "E5",
+      "kind": "tomtom_timeout",
+      "value": 0,
+      "unit": "count",
+      "source": "prometheus",
+      "age_s": 5
+    },
+    {
+      "id": "E6",
+      "kind": "ai_timeout",
+      "value": 0,
+      "unit": "count",
+      "source": "prometheus",
+      "age_s": 5
+    },
+    {
+      "id": "E7",
+      "kind": "ai_429",
+      "value": 0,
+      "unit": "count",
+      "source": "prometheus",
+      "age_s": 5
+    },
+    {
+      "id": "E8",
+      "kind": "auth_401",
+      "value": 0,
+      "unit": "count",
+      "source": "prometheus",
+      "age_s": 5
+    },
+    {
+      "id": "E9",
+      "kind": "http_5xx",
+      "value": 0,
+      "unit": "count",
+      "source": "prometheus",
+      "age_s": 5
+    }
+  ]
+}

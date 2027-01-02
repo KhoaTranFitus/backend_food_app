@@ -1,0 +1,82 @@
+{
+  "type": "object",
+  "properties": {
+    "service": {
+      "type": "string",
+      "enum": [
+        "tomtom",
+        "osrm",
+        "routing",
+        "chat",
+        "credentials",
+        "firebase",
+        "release",
+        "contract",
+        "monitoring",
+        "api",
+        "recovered",
+        "unknown"
+      ]
+    },
+    "check": {
+      "type": "string",
+      "enum": [
+        "map_latency",
+        "roads_health",
+        "route_trace",
+        "chat_quota",
+        "chat_latency",
+        "auth_header",
+        "auth_health",
+        "compare_ready",
+        "compare_contract",
+        "scrape",
+        "api_ready",
+        "verify_recovery",
+        "gather"
+      ]
+    },
+    "ids": {
+      "type": "array",
+      "minItems": 0,
+      "maxItems": 24,
+      "items": {
+        "type": "string",
+        "enum": [
+          "E1",
+          "E2",
+          "E3",
+          "E4",
+          "E5",
+          "E6",
+          "E7",
+          "E8",
+          "E9",
+          "E10",
+          "E11",
+          "E12",
+          "E13",
+          "E14",
+          "E15",
+          "E16",
+          "E17",
+          "E18",
+          "E19",
+          "E20",
+          "E21",
+          "E22",
+          "E23",
+          "E24"
+        ]
+      },
+      "uniqueItems": true
+    }
+  },
+  "required": [
+    "service",
+    "check",
+    "ids"
+  ],
+  "additionalProperties": false,
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

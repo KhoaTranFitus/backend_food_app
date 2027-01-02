@@ -1,0 +1,15 @@
+{
+  "status": "suspected",
+  "suspected_service": "routing",
+  "user_impact": "Some plans have missing directions.",
+  "alternative": "The provider is not identified.",
+  "evidence_ids": [
+    "E3"
+  ],
+  "next_check_id": "route_trace",
+  "next_check": "Compare missing legs with provider outcomes for the same request window.",
+  "runbook_id": "routing",
+  "runbook": "docs/operations/routing.md",
+  "source": "rules",
+  "fallback_reason": "none"
+}

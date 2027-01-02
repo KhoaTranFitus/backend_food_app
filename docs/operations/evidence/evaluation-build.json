@@ -1,0 +1,91 @@
+{
+  "date": "2026-12-29T18:21:41.112294",
+  "sources": [
+    {
+      "sha256": "982695894a25f5f859494bb5e132f97fe69d52205509e2d6e05460ca0154849e",
+      "path": "collect.py"
+    },
+    {
+      "sha256": "0673242009a7b9fbfb2a91352ded01f6f49e92ff386db79e890963484cf8c35b",
+      "path": "evaluate.py"
+    },
+    {
+      "sha256": "37bdbe83ba7e2fc7b4984a24ef201e36a98fe57c31b23efa8bccfbf3ecb228b4",
+      "path": "model.py"
+    },
+    {
+      "sha256": "4d8c35254e0dc88acd332ea59569c13b670fdfe64106b0f0d1069679a91e9714",
+      "path": "render.py"
+    },
+    {
+      "sha256": "30000f33b72d3f856e08c128e582d59f24c0ca9ac2d5fa133c5f7296bd4b3b9a",
+      "path": "rules.py"
+    },
+    {
+      "sha256": "659b61809517651a9564d2c9aed6c0094c872dc2e68eb7289a153495e5d8db75",
+      "path": "runbooks.py"
+    },
+    {
+      "sha256": "ce332e9b09775dc71a9b2421e9052cfb569fa7fc1e6f70b696545df97070dfda",
+      "path": "validation.py"
+    },
+    {
+      "sha256": "b52f8c864fa3ccf069dacc6728f2d5f36e6afe8ea12100cfcda18a90520f8330",
+      "path": "__init__.py"
+    },
+    {
+      "sha256": "04038208590ebd0b5bff1fb3e3512c2c870f03c28cca2d44e67876c38e3f897a",
+      "path": "__main__.py"
+    },
+    {
+      "sha256": "80d6173ca19d3fe034ac755afe93c5188ff6e37534f376ec1c850169ddc0f9fa",
+      "path": "examples/api-offline.json"
+    },
+    {
+      "sha256": "765a9d1916e8cd7d48f0832ab077a0fc17bf338510a9204d3ac5584e12205efe",
+      "path": "examples/catalog.json"
+    },
+    {
+      "sha256": "355988abec0b2e59701f3209bf5790463765f7f09f3615ff6ada85075aed2835",
+      "path": "examples/osrm-degraded.json"
+    },
+    {
+      "sha256": "f3618a8c39cf70a2102fd89fd45a83cb70722e673dc50aa75c82d08549f9576f",
+      "path": "examples/sign-in.json"
+    },
+    {
+      "sha256": "7e1225b20a6d17cc544d13bca14c604b846ab786efe887cec5851e2bc474bddd",
+      "path": "examples/tomtom-partial.json"
+    },
+    {
+      "sha256": "bbad63241edfda5ad879e73a323a4ac565b268424666c67414b6ed52f4c38a10",
+      "path": "examples/unclear.json"
+    },
+    {
+      "sha256": "b6c9b9fc11498c46b062792b5f33549c1742274ca47ca09233e2bcc149968b28",
+      "path": "schemas/decision.json"
+    },
+    {
+      "sha256": "9c76040e1b7ca48505c8f22be06d1f60ec20c8224d1fb045d5e6f859fe3d3779",
+      "path": "schemas/incident.json"
+    },
+    {
+      "sha256": "4e516239c81e40308a0776e753d053c844663a1e3de5f1cba2ef41e46f2ef277",
+      "path": "schemas/report.json"
+    }
+  ],
+  "python": "3.14.0",
+  "prompt_version": "foodapp-triage-v1",
+  "prompt_sha": "e63ac878fe40e60ebfb81161fcb2d02daa24fd80ddd8f4913c958eab97380aac",
+  "options": {
+    "temperature": 0,
+    "seed": 46,
+    "num_predict": 96,
+    "num_ctx": 1536,
+    "num_gpu": 0,
+    "num_thread": 3
+  },
+  "lock": "82d8f41eeece5f1ce68e513a28a819169d3728f19d3e680b5928191dc7346476",
+  "model": "qwen3-vl:2b-instruct",
+  "original_lock_sha256": "9f8111b3dc3d93090fcc302c418ae2b365600cc30ed16d65a547a3e718a81deb"
+}
