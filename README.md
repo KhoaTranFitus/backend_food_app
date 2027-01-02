@@ -1,3 +1,47 @@
+# FoodApp · API and local incident response
+
+FoodApp is a team restaurant discovery project. The mobile app can keep its three stops even when the directions service supplies only part of a route. A 200 response can therefore conceal a real user problem. This repository includes the Flask API, a reproducible local lab and a read-only incident assistant for the person investigating the alert.
+
+**Start here.** [Operations guide](docs/operations/README.md) · [Measured results](docs/operations/measurements.md) · [Incident timeline](docs/operations/incident.md) · [Three-minute walkthrough](docs/operations/demo.md)
+
+## Try an incident without accounts or an API key
+
+From the backend repository on Windows, use Python 3.13 or 3.14 with `jsonschema==4.25.1`. If dependencies are already installed, skip the first two commands and use that Python executable. A new installation needs access to a package source. Running the default CLI needs no network, running server, model or phone.
+
+~~~powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install jsonschema==4.25.1
+.\.venv\Scripts\python.exe -m tools.incident_assistant --input tools/incident_assistant/examples/osrm-degraded.json
+.\.venv\Scripts\python.exe -m tools.incident_assistant --input docs/operations/evidence/during-packet.json --format json
+~~~
+
+The first command that runs the assistant should identify OSRM and cite E1 and E2. The second packet has no provider-specific failure. Expect `route_trace`. Inspect the cited rows before acting. Use `--mode local` only with the [optional local model](docs/operations/README.md#local-model). A displayed fallback is a rules result.
+
+## What runs where
+
+~~~mermaid
+flowchart LR
+    UI[Expo client] --> API[Flask]
+    API --> P[Local routing or synthetic provider]
+    API --> M[Prometheus]
+    M --> G[Grafana]
+    M --> C[Fixed queries on loopback]
+    F[Sanitized replay] --> V[Schema validation]
+    C --> V
+    V --> R[Rules]
+    V -. Optional .-> L[Local Qwen]
+    R --> H[Evidence check]
+    L --> H
+    H --> U[Report and runbook for a human]
+~~~
+
+For the API smoke test use [local setup](docs/PHASE-1.md). See [release checks](docs/PHASE-2.md) and the [isolated failure lab](docs/PHASE-3.md). Install `requirements-dev.txt` in a dedicated environment for the full API and assistant tests. Run `python -m pytest -q` and `python -m ruff check --select E9,F63,F7,F82 .`. The existing CI job discovers the assistant tests and uses synthetic inputs. No local inference service or vendor account is needed in CI.
+
+**Scope.** This branch demonstrates local reliability work. Live integrations, third-party images, old credentials and production readiness require separate review. The earlier team documentation below describes additional product features. Use the instructions above for the offline demonstration.
+
+<details>
+<summary>Earlier team API reference and integration notes</summary>
+
 # Food App - Backend (Flask API)
 
 A robust RESTful API backend for the Food App, built with Flask and Firebase. Provides comprehensive services for user authentication, restaurant/food management, AI chatbot integration, and map-based features.
@@ -380,8 +424,10 @@ For issues or questions:
 
 **Current Version:** 1.0.0
 **API Version:** 1.0
-**Status:** Production Ready ✅
+**Scope** — Historical application notes. Validate the target environment before release.
 
 ---
 
 **Built with Flask & Firebase**
+
+</details>

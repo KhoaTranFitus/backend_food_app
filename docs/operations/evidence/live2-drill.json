@@ -1,0 +1,40 @@
+{
+  "utc": "2026-12-29T11:27:50.802310+00:00",
+  "image": "sha256:5483c9aa35f214d21588be608e208ee3209b3b5f9872d7b4b11cfac11c487fef",
+  "file_matches": {
+    "App.py": true,
+    "core/telemetry.py": true,
+    "core/providers.py": true,
+    "core/itinerary.py": true,
+    "core/search.py": true,
+    "services/tomtom_service.py": true,
+    "demo/__init__.py": true,
+    "demo/api.py": true,
+    "demo/main.py": true,
+    "demo/places.json": true
+  },
+  "failed": [
+    {
+      "status": 200,
+      "missing": 1,
+      "stops": 3,
+      "drawn": false
+    },
+    {
+      "status": 200,
+      "missing": 1,
+      "stops": 3,
+      "drawn": false
+    },
+    {
+      "status": 200,
+      "missing": 1,
+      "stops": 3,
+      "drawn": false
+    }
+  ],
+  "alert_after_third_s": 4.0,
+  "complete_after_reset_s": 0.022,
+  "alert_clear_after_reset_s": 29.62,
+  "cleaned": true
+}
