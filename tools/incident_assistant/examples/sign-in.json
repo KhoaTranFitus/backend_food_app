@@ -1,0 +1,32 @@
+{
+  "case": "D003",
+  "profile": "foodapp",
+  "release": "test",
+  "schema": 1,
+  "evidence": [
+    {
+      "id": "E1",
+      "kind": "auth_missing",
+      "value": 1,
+      "unit": "count",
+      "age_s": 1,
+      "source": "event"
+    },
+    {
+      "id": "E2",
+      "kind": "auth_401",
+      "value": 1,
+      "unit": "count",
+      "age_s": 1,
+      "source": "event"
+    },
+    {
+      "id": "E3",
+      "kind": "ready",
+      "value": 1,
+      "unit": "flag",
+      "age_s": 0,
+      "source": "health"
+    }
+  ]
+}

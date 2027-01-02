@@ -1,0 +1,40 @@
+{
+  "case": "D001",
+  "profile": "foodapp",
+  "release": "test",
+  "schema": 1,
+  "evidence": [
+    {
+      "id": "E1",
+      "kind": "partial",
+      "value": 3,
+      "unit": "count",
+      "age_s": 4,
+      "source": "event"
+    },
+    {
+      "id": "E2",
+      "kind": "up",
+      "value": 1,
+      "unit": "flag",
+      "age_s": 3,
+      "source": "prometheus"
+    },
+    {
+      "id": "E3",
+      "kind": "tomtom_timeout",
+      "value": 3,
+      "unit": "count",
+      "age_s": 5,
+      "source": "event"
+    },
+    {
+      "id": "E4",
+      "kind": "route_alert",
+      "value": 1,
+      "unit": "flag",
+      "age_s": 0,
+      "source": "prometheus"
+    }
+  ]
+}

@@ -1,0 +1,175 @@
+{
+  "type": "object",
+  "properties": {
+    "schema": {
+      "const": 1,
+      "type": "integer"
+    },
+    "case": {
+      "type": "string",
+      "pattern": "^[A-Z][0-9]{3}$",
+      "maxLength": 4
+    },
+    "profile": {
+      "type": "string",
+      "enum": [
+        "foodapp",
+        "foodapp36"
+      ]
+    },
+    "release": {
+      "type": "string",
+      "enum": [
+        "3",
+        "3.6G",
+        "test",
+        "unknown"
+      ]
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "enum": [
+              "E1",
+              "E2",
+              "E3",
+              "E4",
+              "E5",
+              "E6",
+              "E7",
+              "E8",
+              "E9",
+              "E10",
+              "E11",
+              "E12",
+              "E13",
+              "E14",
+              "E15",
+              "E16",
+              "E17",
+              "E18",
+              "E19",
+              "E20",
+              "E21",
+              "E22",
+              "E23",
+              "E24"
+            ]
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "up",
+              "ready",
+              "route_alert",
+              "down_alert",
+              "osrm_offline",
+              "fallback",
+              "contract_mismatch",
+              "candidate_ready",
+              "previous_ready",
+              "same_point",
+              "outside_region",
+              "partial",
+              "complete",
+              "tomtom_timeout",
+              "ai_timeout",
+              "ai_429",
+              "auth_missing",
+              "auth_401",
+              "firebase_unavailable",
+              "http_5xx",
+              "route_http_200"
+            ]
+          },
+          "value": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000
+          },
+          "age_s": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 86400
+          },
+          "unit": {
+            "type": "string",
+            "enum": [
+              "flag",
+              "count"
+            ]
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "prometheus",
+              "health",
+              "event",
+              "drill",
+              "contract"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "value",
+          "age_s",
+          "unit",
+          "source"
+        ],
+        "additionalProperties": false,
+        "if": {
+          "properties": {
+            "kind": {
+              "enum": [
+                "up",
+                "ready",
+                "route_alert",
+                "down_alert",
+                "osrm_offline",
+                "fallback",
+                "contract_mismatch",
+                "candidate_ready",
+                "previous_ready",
+                "same_point",
+                "outside_region"
+              ]
+            }
+          }
+        },
+        "then": {
+          "properties": {
+            "unit": {
+              "const": "flag"
+            },
+            "value": {
+              "maximum": 1
+            }
+          }
+        },
+        "else": {
+          "properties": {
+            "unit": {
+              "const": "count"
+            }
+          }
+        }
+      },
+      "maxItems": 24
+    }
+  },
+  "required": [
+    "schema",
+    "case",
+    "profile",
+    "release",
+    "evidence"
+  ],
+  "additionalProperties": false,
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

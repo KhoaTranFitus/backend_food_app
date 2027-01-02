@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "case": "R002",
+  "release": "3.6G",
+  "profile": "foodapp36",
+  "evidence": [
+    {
+      "id": "E1",
+      "kind": "ready",
+      "value": 0,
+      "unit": "flag",
+      "source": "drill",
+      "age_s": 14
+    },
+    {
+      "id": "E2",
+      "kind": "up",
+      "value": 0,
+      "unit": "flag",
+      "source": "prometheus",
+      "age_s": 9
+    },
+    {
+      "id": "E3",
+      "kind": "down_alert",
+      "value": 1,
+      "unit": "flag",
+      "source": "prometheus",
+      "age_s": 0
+    }
+  ]
+}

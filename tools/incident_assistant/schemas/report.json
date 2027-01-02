@@ -1,0 +1,147 @@
+{
+  "type": "object",
+  "properties": {
+    "status": {
+      "type": "string",
+      "enum": [
+        "suspected",
+        "insufficient",
+        "recovered"
+      ]
+    },
+    "suspected_service": {
+      "type": "string",
+      "enum": [
+        "tomtom",
+        "osrm",
+        "routing",
+        "chat",
+        "credentials",
+        "firebase",
+        "release",
+        "contract",
+        "monitoring",
+        "api",
+        "recovered",
+        "unknown"
+      ]
+    },
+    "user_impact": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 240
+    },
+    "evidence_ids": {
+      "type": "array",
+      "minItems": 0,
+      "maxItems": 24,
+      "items": {
+        "type": "string",
+        "enum": [
+          "E1",
+          "E2",
+          "E3",
+          "E4",
+          "E5",
+          "E6",
+          "E7",
+          "E8",
+          "E9",
+          "E10",
+          "E11",
+          "E12",
+          "E13",
+          "E14",
+          "E15",
+          "E16",
+          "E17",
+          "E18",
+          "E19",
+          "E20",
+          "E21",
+          "E22",
+          "E23",
+          "E24"
+        ]
+      },
+      "uniqueItems": true
+    },
+    "alternative": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 240
+    },
+    "next_check_id": {
+      "type": "string",
+      "enum": [
+        "map_latency",
+        "roads_health",
+        "route_trace",
+        "chat_quota",
+        "chat_latency",
+        "auth_header",
+        "auth_health",
+        "compare_ready",
+        "compare_contract",
+        "scrape",
+        "api_ready",
+        "verify_recovery",
+        "gather"
+      ]
+    },
+    "next_check": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 240
+    },
+    "runbook_id": {
+      "type": "string",
+      "enum": [
+        "tomtom-partial",
+        "release-recovery",
+        "routing",
+        "chat",
+        "auth",
+        "telemetry"
+      ]
+    },
+    "runbook": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 240
+    },
+    "source": {
+      "type": "string",
+      "enum": [
+        "rules",
+        "local",
+        "rules_fallback"
+      ]
+    },
+    "fallback_reason": {
+      "type": "string",
+      "enum": [
+        "none",
+        "unavailable",
+        "timeout",
+        "invalid",
+        "unsupported"
+      ]
+    }
+  },
+  "required": [
+    "status",
+    "suspected_service",
+    "user_impact",
+    "evidence_ids",
+    "alternative",
+    "next_check_id",
+    "next_check",
+    "runbook_id",
+    "runbook",
+    "source",
+    "fallback_reason"
+  ],
+  "additionalProperties": false,
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

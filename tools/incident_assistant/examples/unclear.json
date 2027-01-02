@@ -1,0 +1,16 @@
+{
+  "case": "D004",
+  "profile": "foodapp",
+  "release": "test",
+  "schema": 1,
+  "evidence": [
+    {
+      "id": "E1",
+      "kind": "http_5xx",
+      "value": 3,
+      "unit": "count",
+      "age_s": 2,
+      "source": "event"
+    }
+  ]
+}
